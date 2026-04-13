@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String?
+  email         String        @unique
+  password      String?
+  role          Role          @default(USER)
+  title         String?
+  skills        String[]      @default([])
+  applications  Application[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Application {
+  id          String    @id @default(cuid())
+  userId      String
+  jobId       String
+  jobTitle    String
+  company     String
+  cvPath      String?
+  status      String    @default("Applied")
+  appliedAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+}
+
+model Job {
+  id            String    @id @default(cuid())
+  title         String
+  titleBn       String
+  company       String
+  companyBn     String
+  location      String
+  locationBn    String
+  division      String
+  salary        String
+  salaryBn      String
+  experience    String
+  experienceBn  String
+  deadline      DateTime
+  vacancies     Int
+  description   String
+  descriptionBn String
+  requirements  String[]
+  requirementsBn String[]
+  responsibilities String[]
+  responsibilitiesBn String[]
+  education     String
+  educationBn   String
+  benefits      String[]
+  benefitsBn    String[]
+  category      String
+  jobType       String[]
+  country       String?
+  countryBn     String?
+
+  isHot         Boolean   @default(false)
+  isPremium     Boolean   @default(false)
+  isNew         Boolean   @default(false)
+  isUrgent      Boolean   @default(false)
+  isOverseas    Boolean   @default(false)
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
